@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Mango Island</title>
-<meta name="claude:search" content="A 3D third-person adventure game for phones. Steer an explorer with an on-screen joystick, jump, collect every mango, fight crabs, slimes and stone golems, and reach the sailboat. Defeated monsters drop coins to spend on weapons and gear in the shop. Bright low-poly tropical islands, with a relaxed mode for young kids and a timed challenge mode. Similar to a mobile 3D platformer or collectathon.">
+<meta name="claude:search" content="A 3D third-person adventure game for phones. Steer an explorer with an on-screen joystick, jump, collect every mango, fight crabs, slimes and stone golems, and reach the sailboat. Defeated monsters drop coins to spend on weapons and gear in the shop. Bright low-poly tropical islands, with a relaxed mode for young kids and a timed challenge mode. Always plays in landscape. Similar to a mobile 3D platformer or collectathon.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b7f8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap">
 <style>
 :root{--ink:#073b46;--mango:#ff9d1c;--deep:#c65a00;--paper:#fff8e4;--sea:#0b7f8f;--red:#e8413a;
@@ -39,7 +41,10 @@ svg{display:block}
 #hit.on{transform:translateY(4px);box-shadow:0 2px 0 #951f1a}
 #hurt{position:absolute;inset:0;background:var(--red);opacity:0;transition:opacity .4s}
 #hurt.on{opacity:.35;transition:none}
-@media(orientation:portrait){#toast{top:calc(var(--t) + 124px)}}
+body:not(.wide) #toast{top:calc(var(--t) + 124px)}
+/* phone held upright: the whole game is drawn a quarter turn round, so it is always landscape */
+body.turned{position:fixed;left:100%;top:0;transform-origin:0 0;transform:rotate(90deg);
+--t:max(12px,env(safe-area-inset-right));--r:max(16px,env(safe-area-inset-bottom));--b:max(18px,env(safe-area-inset-left));--l:max(16px,env(safe-area-inset-top))}
 /* menus */
 .coin{display:inline-block;width:22px;height:22px;border-radius:50%;background:#ffc928;border:3px solid #d98a00;flex:none}
 .row>.go{flex:2}.card .shopB{min-height:64px;display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.05;padding:6px 8px}
@@ -47,12 +52,12 @@ svg{display:block}
 #end .row>button{padding:8px 6px}
 #shop{background:#073b4699;justify-content:center}#shop .card{max-height:100%;grid-template-rows:auto minmax(0,1fr) auto;max-width:460px;gap:10px}
 #shop header{display:flex;justify-content:space-between;align-items:center}#shop header div{display:flex;align-items:center;gap:7px;font-size:22px}
-#items{overflow-y:auto;touch-action:pan-y;display:grid;gap:4px}
+#items{overflow-y:auto;touch-action:pan-x pan-y;display:grid;gap:4px}
 #items>div{display:grid;grid-template-columns:44px minmax(0,1fr) 96px;gap:10px;align-items:center;padding:7px 2px;line-height:1.2}
 #items b{font:400 17px "Titan One",sans-serif;display:block}#items small{font-size:14px}
 #items button{padding:4px 6px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:5px}#items .coin{width:18px;height:18px}
 #items button.buy:not(:disabled){background:var(--mango);box-shadow:0 5px 0 var(--deep)}
-.menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;overflow-y:auto;touch-action:pan-y;padding:calc(var(--t) + 14px) var(--r) var(--b) var(--l)}
+.menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;overflow-y:auto;touch-action:pan-x pan-y;padding:calc(var(--t) + 14px) var(--r) var(--b) var(--l)}
 h1{margin:0;font-size:clamp(50px,16vw,88px);line-height:.88;text-align:center;color:var(--paper);text-shadow:0 5px 0 var(--ink)}
 .card{width:100%;max-width:400px;background:var(--paper);border-radius:28px;padding:18px;display:grid;gap:14px;box-shadow:0 8px 0 #073b4655}
 .card button{box-shadow:0 5px 0 #0002;background:#fff}
@@ -73,13 +78,11 @@ h2{margin:0;text-align:center;font-size:32px;line-height:1.05}
 #stars{justify-content:center;display:flex;gap:6px}
 #stars .off{opacity:.18}
 #fail{position:fixed;inset:0;display:grid;place-content:center;padding:32px;text-align:center;background:var(--sea);color:#fff;font-size:18px}
-@media(orientation:landscape) and (max-height:560px){
- #start{flex-direction:row;justify-content:space-around;align-items:center;padding-top:var(--t)}
- #start h1{font-size:clamp(34px,6.4vw,60px);align-self:flex-end}
- #start .card{max-width:370px;gap:9px;padding:12px;margin:auto 0;flex:none;width:52%}
- .go{min-height:54px}
- #shop .card{max-width:700px;padding:12px 16px}#shop .go{min-height:46px;font-size:21px}#items{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 18px}
-}
+.wide #start{flex-direction:row;justify-content:space-around;align-items:center;padding-top:var(--t)}
+.wide #start h1{font-size:clamp(34px,calc(var(--vw,1vw)*6.4),60px);align-self:flex-end}
+.wide #start .card{max-width:370px;gap:9px;padding:12px;margin:auto 0;flex:none;width:52%}
+.wide .go{min-height:54px}
+.wide #shop .card{max-width:700px;padding:12px 16px}.wide #shop .go{min-height:46px;font-size:21px}.wide #items{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 18px}
 @media(prefers-reduced-motion:reduce){#hurt,#toast{transition:none}}
 </style></head><body>
 <div id="touch"></div>
@@ -154,7 +157,11 @@ scene.add(hemi,sun,sun.target);
 /* Quality steps down by itself on slower phones. */
 const QUALITY=[[2,true],[1.4,true],[1.2,false],[.85,false]]; let q=0,slow=0,frames=0;
 function quality(){const [d,s]=QUALITY[q];R3.setPixelRatio(min(devicePixelRatio,d));sun.castShadow=s;resize()}
-function resize(){const w=innerWidth,h=innerHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:55;cam.updateProjectionMatrix();if(stickId===null)restStick()}
+let VW=innerWidth,VH=innerHeight,turned=false; /* size of the game picture, after any quarter turn */
+const touchy=matchMedia('(pointer:coarse)').matches;
+function resize(){const was=turned,B=document.body;turned=touchy&&innerWidth<innerHeight;VW=turned?innerHeight:innerWidth;VH=turned?innerWidth:innerHeight;
+ B.classList.toggle('turned',turned);B.classList.toggle('wide',VW>VH);B.style.width=turned?VW+'px':'';B.style.height=turned?VH+'px':'';B.style.setProperty('--vw',VW/100+'px');
+ if(was!==turned&&state==='play')letGo();const w=VW,h=VH;R3.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:55;cam.updateProjectionMatrix();if(stickId===null)restStick()}
 
 /* ---------- geometry helpers: everything is coloured, merged primitives ---------- */
 const matFlat=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
@@ -458,7 +465,7 @@ function animate(dt){time+=dt;wave.value=time;
  sun.target.position.set(P.x,P.y,P.z);sun.position.copy(sun.target.position).add(V1.set(...W.sky.at));skyM.position.set(cam.position.x,0,cam.position.z)}
 const look=new T.Vector3();
 function placeCam(k){
- let cx,cy,cz,ty=P.y+1.25;const tall=innerWidth<innerHeight;
+ let cx,cy,cz,ty=P.y+1.25;const tall=VW<VH;
  if(state==='menu'){if(!calm)orbit=sin(time*.25)*.35;const a=W.pa+PI+orbit+.35,d=tall?5.6:5;/* face the explorer, island behind */
   cx=P.x-cos(a)*d;cz=P.z-sin(a)*d;cy=P.y+1.7;ty=P.y+(tall?-.15:.55);P.face=atan2(cx-P.x,cz-P.z)}
  else{const d=tall?8.2:7.4;cx=P.x-sin(yaw)*cos(pitch)*d;cz=P.z-cos(yaw)*cos(pitch)*d;cy=P.y+1.3+sin(pitch)*d}
@@ -466,18 +473,19 @@ function placeCam(k){
  cam.position.lerp(V1.set(cx,cy,cz),k);if(k<1)cam.position.y=max(cam.position.y,W.land(cam.position.x,cam.position.z)+.6);
  look.lerp(V2.set(P.x,ty,P.z),min(1,k*1.6));cam.lookAt(look);
  /* slide the picture sideways in landscape menus so the card does not cover the explorer */
- if(state==='menu'&&!tall)cam.setViewOffset(innerWidth,innerHeight,innerWidth*.24,0,innerWidth,innerHeight);else if(cam.view)cam.clearViewOffset()}
+ if(state==='menu'&&!tall)cam.setViewOffset(VW,VH,VW*.24,0,VW,VH);else if(cam.view)cam.clearViewOffset()}
 
 /* ---------- touch controls ---------- */
 let jumpHeld=false;const pad=$('touch'),RAD=56;
 const setStick=(x,y)=>$('stick').style.transform=`translate(${x}px,${y}px)`;
-function restStick(){setStick(104,innerHeight-116);$('knob').style.transform='';$('stick').style.opacity=.75;stick.x=stick.y=0}
+function restStick(){setStick(104,VH-116);$('knob').style.transform='';$('stick').style.opacity=.75;stick.x=stick.y=0}
 function letGo(){stickId=lookId=null;jumpHeld=hitHeld=false;wantHit=0;$('hit').classList.remove('on');$('jump').classList.remove('on');restStick()}
+const X=e=>turned?e.clientY:e.clientX, Y=e=>turned?innerWidth-e.clientX:e.clientY;
 pad.addEventListener('pointerdown',e=>{if(state!=='play')return;e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch{}
- if(e.clientX<innerWidth*.52&&stickId===null){stickId=e.pointerId;ox=clamp(e.clientX,70,innerWidth);oy=clamp(e.clientY,70,innerHeight-70);setStick(ox,oy);$('stick').style.opacity=1;moveStick(e)}
- else if(lookId===null){lookId=e.pointerId;lx=e.clientX;ly=e.clientY}});
-function moveStick(e){let x=e.clientX-ox,y=e.clientY-oy;const d=hypot(x,y);if(d>RAD){x*=RAD/d;y*=RAD/d}$('knob').style.transform=`translate(${x}px,${y}px)`;const m=min(1,d/RAD),u=m<.14?0:1;stick.x=u*x/RAD;stick.y=u*-y/RAD}
-pad.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e);else if(e.pointerId===lookId){yaw-=(e.clientX-lx)*.0075;pitch=clamp(pitch+(e.clientY-ly)*.005,.08,1.05);lx=e.clientX;ly=e.clientY;freeCam=1.6}});
+ if(X(e)<VW*.52&&stickId===null){stickId=e.pointerId;ox=clamp(X(e),70,VW);oy=clamp(Y(e),70,VH-70);setStick(ox,oy);$('stick').style.opacity=1;moveStick(e)}
+ else if(lookId===null){lookId=e.pointerId;lx=X(e);ly=Y(e)}});
+function moveStick(e){let x=X(e)-ox,y=Y(e)-oy;const d=hypot(x,y);if(d>RAD){x*=RAD/d;y*=RAD/d}$('knob').style.transform=`translate(${x}px,${y}px)`;const m=min(1,d/RAD),u=m<.14?0:1;stick.x=u*x/RAD;stick.y=u*-y/RAD}
+pad.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e);else if(e.pointerId===lookId){yaw-=(X(e)-lx)*.0075;pitch=clamp(pitch+(Y(e)-ly)*.005,.08,1.05);lx=X(e);ly=Y(e);freeCam=1.6}});
 const up=e=>{if(e.pointerId===stickId){stickId=null;restStick()}if(e.pointerId===lookId)lookId=null};
 for(const k of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(k,up);
 const J=$('jump');J.addEventListener('pointerdown',e=>{e.preventDefault();wantJump=.14;jumpHeld=true;J.classList.add('on')});
@@ -493,11 +501,12 @@ $('looks').innerHTML=LOOKS.map((l,i)=>`<button aria-label="Explorer ${i+1}"><svg
 [...$('looks').children].forEach((e,i)=>e.onclick=()=>{save.look=i;dress(LOOKS[i]);store();drawMenu()});
 $('mEasy').onclick=()=>{save.mode='easy';store();drawMenu()};$('mHard').onclick=()=>{save.mode='hard';store();drawMenu()};
 const go=d=>()=>{save.level=clamp(save.level+d,1,save.unlocked);store();build(save.level);drawMenu()};$('prev').onclick=go(-1);$('next').onclick=go(1);
-$('play').onclick=play;document.querySelectorAll('.shopB').forEach(e=>e.onclick=()=>{wake();openShop()});$('shopX').onclick=closeShop;$('items').onclick=e=>shopTap(e.target.closest('button')?.dataset.id);$('pause').onclick=pause;$('resume').onclick=()=>{state='play';show(null);wake()};
+let triedFull=false;$('play').onclick=()=>{if(touchy&&!triedFull&&document.fullscreenEnabled&&!document.fullscreenElement){triedFull=true;goFull()}play()};document.querySelectorAll('.shopB').forEach(e=>e.onclick=()=>{wake();openShop()});$('shopX').onclick=closeShop;$('items').onclick=e=>shopTap(e.target.closest('button')?.dataset.id);$('pause').onclick=pause;$('resume').onclick=()=>{state='play';show(null);wake()};
 document.querySelectorAll('.retry').forEach(e=>e.onclick=play);document.querySelectorAll('.home').forEach(e=>e.onclick=()=>{wake();menu()});
 $('onward').onclick=()=>{if($('onward').dataset.win){save.level=W.n+1;store()}play()};
 document.querySelectorAll('.snd').forEach(e=>e.onclick=()=>{save.mute=!save.mute;store();wake();drawMenu()});
-$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch?.(()=>{$('full').hidden=true})};
+async function goFull(){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch{return false}try{await screen.orientation.lock('landscape')}catch{}return true} /* no lock: the quarter turn covers it */
+$('full').onclick=async()=>{if(document.fullscreenElement)document.exitFullscreen();else if(!await goFull())$('full').hidden=true};
 
 /* ---------- loop ---------- */
 function frame(now){requestAnimationFrame(frame);const real=(now-t0)/1000||0;t0=now;const dt=min(real,.05);
