@@ -32,7 +32,7 @@ svg{display:block}
 #time.low{background:var(--red)!important;color:#fff}
 #fs{right:calc(var(--r) + 62px)!important}
 #pause,#fs{position:absolute;top:var(--t);right:var(--r);width:52px;padding:0;display:grid;place-items:center;pointer-events:auto}
-#toast{position:absolute;top:calc(var(--t) + 68px);left:16px;right:16px;margin:auto;width:fit-content;max-width:420px;text-align:center;background:var(--ink);color:#fff;padding:9px 18px;border-radius:18px;font-size:17px;opacity:0;transition:opacity .25s}
+#toast{position:fixed;pointer-events:none;top:calc(var(--t) + 68px);left:16px;right:16px;margin:auto;width:fit-content;max-width:420px;text-align:center;background:var(--ink);color:#fff;padding:9px 18px;border-radius:18px;font-size:17px;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
 #stick{position:absolute;left:0;top:0;width:132px;height:132px;margin:-66px;border-radius:50%;background:#fff5;border:4px solid #fffc}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--paper);box-shadow:0 4px 0 #0734}
@@ -93,7 +93,6 @@ h2{margin:0;text-align:center;font-size:32px;line-height:1.05}
  <div id="hearts"></div><div id="time" class="num">1:00</div><div><i class="coin"></i><span class="num coins">0</span></div></div>
  <button id="fs" class="fsB" aria-label="Full screen"></button>
  <button id="pause" aria-label="Pause"><svg width="22" height="22"><path d="M3 2h6v18H3zM13 2h6v18h-6z" fill="#073b46"/></svg></button>
- <div id="toast" role="status"></div>
  <div id="stick"><div id="knob"></div></div>
  <button id="hit">Attack</button>
  <button id="jump">Jump</button>
@@ -113,6 +112,7 @@ h2{margin:0;text-align:center;font-size:32px;line-height:1.05}
 <div id="end" class="menu" hidden><div class="card"><h2 id="endT"></h2><div id="stars"></div><p id="endP"></p>
  <button class="go" id="onward">Next island</button><div class="row"><button class="retry">Play again</button><button class="shopB">Shop</button><button class="home">Menu</button></div></div></div>
 <div id="shop" class="menu" hidden><div class="card"><header><h2>Shop</h2><div class="num"><i class="coin"></i><span class="coins">0</span></div></header><div id="items"></div><button class="go" id="shopX">Done</button></div></div>
+<div id="toast" role="status"></div>
 <div id="fail" hidden>This phone's browser could not start 3D graphics. Update Chrome and Android System WebView in the Play Store, then open the game again.</div>
 
 <script src="three.min.js"></script>
@@ -356,8 +356,7 @@ function drawMenu(){drawCoins();const b=save.best[save.level],n=save.level;
  $('prev').disabled=n<=1;$('next').disabled=n>=save.unlocked;
  $('mEasy').setAttribute('aria-pressed',!hard());$('mHard').setAttribute('aria-pressed',hard());
  [...$('looks').children].forEach((e,i)=>e.setAttribute('aria-pressed',i===save.look));
- document.querySelectorAll('.snd').forEach(e=>e.textContent=save.mute?'Sound off':'Sound on');
- $('full').hidden=!document.fullscreenEnabled}
+ document.querySelectorAll('.snd').forEach(e=>e.textContent=save.mute?'Sound off':'Sound on');}
 function play(){wake();state='play';build(save.level);got=0;hearts=maxHearts();played=0;limit=clock=60+W.mangoes.length*9;state='play';letGo();arm();show(null);drawHud();drawCoins();drawClock();resize();
  toast(save.level===1?'Collect every mango. Hit monsters for coins!':`Island ${save.level}: find ${W.mangoes.length} mangoes`,3600)}
 function pause(){if(state!=='play')return;state='pause';letGo();show('pauseM');AC?.suspend()}
@@ -512,7 +511,7 @@ async function goFull(){try{await document.documentElement.requestFullscreen({na
 /* one icon, two states: arrows out = fill the screen, arrows in = go back */
 function drawFull(){const on=!!document.fullscreenElement;document.querySelectorAll('.fsB').forEach(e=>{e.setAttribute('aria-label',on?'Exit full screen':'Full screen');
  e.innerHTML=`<svg width="26" height="26" viewBox="0 0 26 26"><path d="${on?'M10 3v7H3M16 3v7h7M10 23v-7H3M16 23v-7h7':'M3 10V3h7M23 10V3h-7M3 16v7h7M23 16v7h-7'}" fill="none" stroke="#073b46" stroke-width="4" stroke-linejoin="round"/></svg>`})}
-document.querySelectorAll('.fsB').forEach(e=>e.onclick=async()=>{triedFull=true;if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}else if(!await goFull()){toast('This browser cannot go full screen');$('full').hidden=true}});
+document.querySelectorAll('.fsB').forEach(e=>e.onclick=async()=>{triedFull=true;if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}else if(!await goFull())toast(/iPhone|iPod/.test(navigator.userAgent)?'iPhone blocks full screen here. In Safari, tap Share, then Add to Home Screen':'This app blocks full screen. Open the game link in Chrome',6000)});
 document.addEventListener('fullscreenchange',()=>{drawFull();resize()});drawFull();
 
 /* ---------- loop ---------- */
