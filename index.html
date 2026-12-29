@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#0b7f8f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mango Island">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap">
 <style>
 :root{--ink:#073b46;--mango:#ff9d1c;--deep:#c65a00;--paper:#fff8e4;--sea:#0b7f8f;--red:#e8413a;
@@ -513,6 +518,8 @@ function drawFull(){const on=!!document.fullscreenElement;document.querySelector
  e.innerHTML=`<svg width="26" height="26" viewBox="0 0 26 26"><path d="${on?'M10 3v7H3M16 3v7h7M10 23v-7H3M16 23v-7h7':'M3 10V3h7M23 10V3h-7M3 16v7h7M23 16v7h-7'}" fill="none" stroke="#073b46" stroke-width="4" stroke-linejoin="round"/></svg>`})}
 document.querySelectorAll('.fsB').forEach(e=>e.onclick=async()=>{triedFull=true;if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}else if(!await goFull())toast(/iPhone|iPod/.test(navigator.userAgent)?'iPhone blocks full screen here. In Safari, tap Share, then Add to Home Screen':'This app blocks full screen. Open the game link in Chrome',6000)});
 document.addEventListener('fullscreenchange',()=>{drawFull();resize()});drawFull();
+/* opened from the home screen: already full screen, so the icon has nothing to do */
+if(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches){triedFull=true;document.querySelectorAll('.fsB').forEach(e=>e.hidden=true)}
 
 /* ---------- loop ---------- */
 function frame(now){requestAnimationFrame(frame);const real=(now-t0)/1000||0;t0=now;const dt=min(real,.05);
