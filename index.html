@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Mango Island</title>
-<meta name="claude:search" content="A 3D third-person adventure game for phones. Steer an explorer with an on-screen joystick, jump, dodge crabs, collect every mango and reach the sailboat. Bright low-poly tropical islands, with a relaxed mode for young kids and a timed challenge mode. Similar to a mobile 3D platformer or collectathon.">
+<meta name="claude:search" content="A 3D third-person adventure game for phones. Steer an explorer with an on-screen joystick, jump, collect every mango, fight crabs, slimes and stone golems, and reach the sailboat. Defeated monsters drop coins to spend on weapons and gear in the shop. Bright low-poly tropical islands, with a relaxed mode for young kids and a timed challenge mode. Similar to a mobile 3D platformer or collectathon.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b7f8f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap">
@@ -35,9 +35,23 @@ svg{display:block}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--paper);box-shadow:0 4px 0 #0734}
 #jump{position:absolute;right:calc(var(--r) + 6px);bottom:calc(var(--b) + 14px);width:104px;height:104px;border-radius:50%;padding:0;font-size:22px;background:var(--mango);box-shadow:0 7px 0 var(--deep);pointer-events:auto;touch-action:none}
 #jump.on{transform:translateY(5px);box-shadow:0 2px 0 var(--deep)}
+#hit{position:absolute;right:calc(var(--r) + 16px);bottom:calc(var(--b) + 136px);width:84px;height:84px;border-radius:50%;padding:0;font-size:18px;background:var(--red);color:#fff;box-shadow:0 6px 0 #951f1a;pointer-events:auto;touch-action:none}
+#hit.on{transform:translateY(4px);box-shadow:0 2px 0 #951f1a}
 #hurt{position:absolute;inset:0;background:var(--red);opacity:0;transition:opacity .4s}
 #hurt.on{opacity:.35;transition:none}
+@media(orientation:portrait){#toast{top:calc(var(--t) + 124px)}}
 /* menus */
+.coin{display:inline-block;width:22px;height:22px;border-radius:50%;background:#ffc928;border:3px solid #d98a00;flex:none}
+.row>.go{flex:2}.card .shopB{min-height:64px;display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.05;padding:6px 8px}
+.shopB small{display:flex;align-items:center;gap:5px;font-size:16px}.shopB .coin{width:18px;height:18px}
+#end .row>button{padding:8px 6px}
+#shop{background:#073b4699;justify-content:center}#shop .card{max-height:100%;grid-template-rows:auto minmax(0,1fr) auto;max-width:460px;gap:10px}
+#shop header{display:flex;justify-content:space-between;align-items:center}#shop header div{display:flex;align-items:center;gap:7px;font-size:22px}
+#items{overflow-y:auto;touch-action:pan-y;display:grid;gap:4px}
+#items>div{display:grid;grid-template-columns:44px minmax(0,1fr) 96px;gap:10px;align-items:center;padding:7px 2px;line-height:1.2}
+#items b{font:400 17px "Titan One",sans-serif;display:block}#items small{font-size:14px}
+#items button{padding:4px 6px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:5px}#items .coin{width:18px;height:18px}
+#items button.buy:not(:disabled){background:var(--mango);box-shadow:0 5px 0 var(--deep)}
 .menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;overflow-y:auto;touch-action:pan-y;padding:calc(var(--t) + 14px) var(--r) var(--b) var(--l)}
 h1{margin:0;font-size:clamp(50px,16vw,88px);line-height:.88;text-align:center;color:var(--paper);text-shadow:0 5px 0 var(--ink)}
 .card{width:100%;max-width:400px;background:var(--paper);border-radius:28px;padding:18px;display:grid;gap:14px;box-shadow:0 8px 0 #073b4655}
@@ -64,6 +78,7 @@ h2{margin:0;text-align:center;font-size:32px;line-height:1.05}
  #start h1{font-size:clamp(34px,6.4vw,60px);align-self:flex-end}
  #start .card{max-width:370px;gap:9px;padding:12px;margin:auto 0;flex:none;width:52%}
  .go{min-height:54px}
+ #shop .card{max-width:700px;padding:12px 16px}#shop .go{min-height:46px;font-size:21px}#items{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 18px}
 }
 @media(prefers-reduced-motion:reduce){#hurt,#toast{transition:none}}
 </style></head><body>
@@ -71,10 +86,11 @@ h2{margin:0;text-align:center;font-size:32px;line-height:1.05}
 <div id="hud" hidden>
  <div id="hurt"></div>
  <div id="stats"><div><svg width="28" height="28" viewBox="0 0 28 28"><path d="M8 7c7-5 17 0 16 9s-12 11-18 6S2 11 8 7z" fill="#ff9d1c"/><path d="M8 7c-5 4-6 11-2 15 5 3 11 1 14-2C10 22 5 16 8 7z" fill="#e8413a"/><path d="M9 7c0-5 6-7 11-5-1 4-6 6-11 5z" fill="#2f9e44"/></svg><span id="count" class="num">0/8</span></div>
- <div id="hearts"></div><div id="time" class="num">1:00</div></div>
+ <div id="hearts"></div><div id="time" class="num">1:00</div><div><i class="coin"></i><span class="num coins">0</span></div></div>
  <button id="pause" aria-label="Pause"><svg width="22" height="22"><path d="M3 2h6v18H3zM13 2h6v18h-6z" fill="#073b46"/></svg></button>
  <div id="toast" role="status"></div>
  <div id="stick"><div id="knob"></div></div>
+ <button id="hit">Attack</button>
  <button id="jump">Jump</button>
 </div>
 <div id="start" class="menu">
@@ -83,14 +99,15 @@ h2{margin:0;text-align:center;font-size:32px;line-height:1.05}
   <div class="row looks" id="looks" role="group" aria-label="Choose your explorer"></div>
   <div class="row modes"><button id="mEasy">Relaxed<small>No timer, no losing</small></button><button id="mHard">Challenge<small>3 hearts, beat the clock</small></button></div>
   <div class="row"><button class="sq" id="prev" aria-label="Previous island"><svg width="20" height="20"><path d="M14 2 5 10l9 8" fill="none" stroke="#073b46" stroke-width="4"/></svg></button><div id="lvl" class="num"></div><button class="sq" id="next" aria-label="Next island"><svg width="20" height="20"><path d="m6 2 9 8-9 8" fill="none" stroke="#073b46" stroke-width="4"/></svg></button></div>
-  <button class="go" id="play">Play</button>
+  <div class="row"><button class="go" id="play">Play</button><button class="shopB"><span>Shop<small><i class="coin"></i><span class="coins">0</span></small></span></button></div>
   <div class="row"><button class="snd"></button><button id="full">Full screen</button></div>
  </div>
 </div>
-<div id="pauseM" class="menu" hidden><div class="card"><h2>Paused</h2><p>Left thumb moves. Drag on the right to look around. Jump on a crab to flip it.</p>
- <button class="go" id="resume">Keep playing</button><div class="row"><button class="retry">Restart</button><button class="home">Menu</button></div><button class="snd"></button></div></div>
+<div id="pauseM" class="menu" hidden><div class="card"><h2>Paused</h2><p>Left thumb moves. Drag on the right to look around. Attack monsters or jump on them to win coins.</p>
+ <button class="go" id="resume">Keep playing</button><div class="row"><button class="retry">Restart</button><button class="home">Menu</button></div><div class="row"><button class="shopB">Shop</button><button class="snd"></button></div></div></div>
 <div id="end" class="menu" hidden><div class="card"><h2 id="endT"></h2><div id="stars"></div><p id="endP"></p>
- <button class="go" id="onward">Next island</button><div class="row"><button class="retry">Play again</button><button class="home">Menu</button></div></div></div>
+ <button class="go" id="onward">Next island</button><div class="row"><button class="retry">Play again</button><button class="shopB">Shop</button><button class="home">Menu</button></div></div></div>
+<div id="shop" class="menu" hidden><div class="card"><header><h2>Shop</h2><div class="num"><i class="coin"></i><span class="coins">0</span></div></header><div id="items"></div><button class="go" id="shopX">Done</button></div></div>
 <div id="fail" hidden>This phone's browser could not start 3D graphics. Update Chrome and Android System WebView in the Play Store, then open the game again.</div>
 
 <script src="three.min.js"></script>
@@ -102,9 +119,24 @@ const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- saved progress (this phone only) ---------- */
-let save={unlocked:1,level:1,mode:'easy',look:0,mute:false,best:{}};
+let save={unlocked:1,level:1,mode:'easy',look:0,mute:false,best:{},coins:0,own:[],weapon:'hand'};
 try{Object.assign(save,JSON.parse(localStorage.getItem('mango-island')||'{}'))}catch{}
 const store=()=>{try{localStorage.setItem('mango-island',JSON.stringify(save))}catch{}};
+
+/* ---------- weapons and shop ---------- */
+/* dmg = health removed per hit, reach = metres in front, cd = seconds between hits, range = throws this far */
+const WEAPONS={hand:{dmg:1,reach:1.35,cd:.36},bat:{dmg:2,reach:1.75,cd:.42},sword:{dmg:3,reach:1.95,cd:.36},hammer:{dmg:6,reach:2.2,cd:.72,wide:true},sling:{dmg:3,reach:0,cd:.5,range:12}};
+const I=d=>`<svg width="44" height="44" viewBox="0 0 44 44">${d}</svg>`;
+const SHOP=[
+ {id:'hand',name:'Bare hands',about:'Power 1. Always with you.',svg:I('<path d="M10 20c0-8 24-8 24 0v9c0 9-20 9-22 0z" fill="#e0a878"/><path d="M16 16v9M22 15v10M28 16v9" stroke="#a86b40" stroke-width="2.500"/>')},
+ {id:'bat',name:'Wooden bat',about:'Power 2. Longer reach.',price:40,svg:I('<path d="M8 38 32 8q6-4 8 1t-4 8L11 40z" fill="#b9783f"/><path d="m8 38 7-9 4 3-8 8z" fill="#e8413a"/>')},
+ {id:'sword',name:'Pirate sword',about:'Power 3. Very quick.',price:120,svg:I('<path d="M15 26 34 5l5-1-1 6-19 20z" fill="#b9d3dc"/><path d="m10 22 12 12-3 2-11-11z" fill="#ffb01f"/><path d="m13 29 3 3-8 8-3-3z" fill="#7a4a2b"/>')},
+ {id:'hammer',name:'Thunder hammer',about:'Power 6. Slow, hits all around.',price:250,svg:I('<path d="m7 41 18-22 4 3L10 43z" fill="#7a4a2b"/><path d="m17 10 9-7 16 14-7 9z" fill="#5a6b8c"/><path d="m17 10 4-3 17 15-3 4z" fill="#3e4c6b"/>')},
+ {id:'sling',name:'Coconut thrower',about:'Power 3. Hits from far away.',price:400,svg:I('<path d="M4 31h20v8H4z" fill="#2f9e44"/><path d="M22 28h8v14h-8z" fill="#ffb01f"/><circle cx="33" cy="16" r="9" fill="#6b4023"/><circle cx="31" cy="14" r="1.500"/><circle cx="36" cy="14" r="1.500"/>')},
+ {id:'shield',gear:1,name:'Turtle shield',about:'Blocks the first hit on every island.',price:100,svg:I('<path d="M22 3 40 13v17L22 41 4 30V13z" fill="#2f9e44"/><path d="m22 13 9 5v9l-9 5-9-5v-9z" fill="#7cc44a"/>')},
+ {id:'heart',gear:1,name:'Extra heart',about:'4 hearts in Challenge.',price:180,svg:I('<path d="M22 39C-10 19 9-2 22 11c13-13 32 8 0 28z" fill="#e8413a"/>')}];
+const owns=id=>id==='hand'||save.own.includes(id);
+if(!Array.isArray(save.own))save.own=[];if(!WEAPONS[save.weapon]||!owns(save.weapon))save.weapon='hand';save.coins=max(0,save.coins|0);
 
 /* ---------- renderer ---------- */
 let R3;
@@ -193,6 +225,23 @@ const crabG=merge([['ball','#f0503c',0,.38,0,.55,.3,.42],['ball','#ffd9b0',0,.3,
  ['cap','#d63c2b',s*.6,.42,.28,.08,.14,.08,0,0,s*-1],['ball','#f0503c',s*.76,.56,.42,.21,.17,.24],['cone','#d63c2b',s*.7,.66,.62,.09,.28,.07,PI/2,0,0],['cone','#d63c2b',s*.84,.6,.62,.07,.26,.06,PI/2,0,0]])]);
 const legG=s=>merge([-.24,0,.24].map(z=>['cap','#c23325',s*.5,.16,z-.05,.045,.13,.045,0,0,s*.7]));
 const crabLegs=[legG(1),legG(-1)];
+/* monsters: body, two moving limbs and their pivot height */
+const slimeG=merge([['dome','#8b56c9',0,.02,0,.72,.95,.68],['ball','#c9a2f0',-.25,.68,.25,.13,.09,.1],['ball','#ffffff',.2,.5,.5,.16,.19,.1],['ball','#ffffff',-.2,.5,.5,.16,.19,.1],['ball','#1b1f2a',.19,.48,.59,.08,.11,.05],['ball','#1b1f2a',-.19,.48,.59,.08,.11,.05],['box','#4a2378',.2,.74,.5,.26,.06,.08,0,0,.4],['box','#4a2378',-.2,.74,.5,.26,.06,.08,0,0,-.4],['ball','#4a2378',0,.24,.6,.17,.07,.06]]);
+const noG=new T.BufferGeometry();
+const golemG=merge([['box','#8f948f',0,1.15,0,1.25,1,.85],['box','#a5aaa2',0,1.9,.05,.85,.6,.75],['box','#4f9a52',0,2.23,0,.9,.12,.8],['box','#4f9a52',.4,1.68,0,.6,.1,.9],['box','#ffb01f',.2,1.95,.44,.18,.13,.05],['box','#ffb01f',-.2,1.95,.44,.18,.13,.05],['box','#5d625e',0,1.72,.44,.42,.08,.05],['box','#7b807b',.33,.33,0,.42,.66,.5],['box','#7b807b',-.33,.33,0,.42,.66,.5]]);
+const fist=s=>merge([['box','#8f948f',s*.86,-.3,0,.36,.9,.4],['box','#a5aaa2',s*.88,-.85,.05,.5,.42,.52]]);
+const KINDS={crab:{body:crabG,limbs:crabLegs,pivot:0,hp:2,coins:5,r:.5,h:1.15,slow:1,push:8},
+ slime:{body:slimeG,limbs:[],pivot:0,hp:4,coins:8,r:.6,h:1.2,slow:.85,push:7},
+ golem:{body:golemG,limbs:[fist(1),fist(-1)],pivot:1.55,hp:12,coins:25,r:.85,h:2.2,slow:.68,push:2.5}};
+const HELD={hand:null,bat:merge([['taper','#b9783f',0,0,.62,.13,1,.13,-PI/2,0,0],['cyl','#e8413a',0,0,.08,.065,.34,.065,PI/2,0,0]]),
+ sword:merge([['box','#c4dde5',0,0,.75,.05,.17,1.15],['cone','#c4dde5',0,0,1.42,.085,.24,.04,PI/2,0,0],['box','#ffb01f',0,0,.16,.12,.42,.09],['cyl','#7a4a2b',0,0,0,.055,.28,.055,PI/2,0,0]]),
+ hammer:merge([['cyl','#7a4a2b',0,0,.5,.06,1.3,.06,PI/2,0,0],['box','#5a6b8c',0,0,1.15,.42,.85,.42],['box','#ffd45c',0,.36,1.15,.46,.1,.46],['box','#ffd45c',0,-.36,1.15,.46,.1,.46]]),
+ sling:merge([['cyl','#2f9e44',0,0,.3,.15,.8,.15,PI/2,0,0],['cyl','#ffb01f',0,0,.72,.21,.14,.21,PI/2,0,0]])};
+const held=mesh(noG),shell=mesh(merge([['ball','#2f9e44',.14,-.3,0,.12,.36,.36],['ball','#7cc44a',.22,-.3,0,.07,.2,.2]]));
+held.position.y=-.42;rig.armR.add(held);rig.armL.add(shell);
+function arm(){const g=HELD[save.weapon];held.visible=!!g;if(g)held.geometry=g;shell.visible=owns('shield')&&(state==='menu'||P.shield)}
+const coinG=merge([['cyl','#ffc928',0,0,0,.2,.07,.2,PI/2,0,0]]),nutG=merge([['blob','#6b4023',0,0,0,.22]]),puffG=merge([['blob','#fff8e4',0,0,0,.2]]);
+const barG=new T.PlaneGeometry(1,.13),barBack=new T.MeshBasicMaterial({color:0x073b46}),barFill=new T.MeshBasicMaterial({color:0xe8413a});
 const boat=new T.Group(), beam=new T.Mesh(new T.CylinderGeometry(1.3,1.3,30,16,1,true),new T.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false,fog:false}));
 boat.add(mesh(merge([['bowl','#b0532a',0,.75,0,1.25,1.1,2.5],['cyl','#fff1c9',0,.75,0,1.3,.14,2.55],['cyl','#8a4a28',0,.79,0,1.1,.1,2.3],['cyl','#7a4a2b',0,2.8,.3,.08,4.2,.08]])));
 {const p=[],c=[],n=6;for(let i=0;i<n;i++){const y=t=>1.4+3.3*t,w=t=>-2*(1-t),a=i/n,b=(i+1)/n;C.set(i%2?'#fff8e4':'#ff9d1c');const quad=[[0,y(a),.2],[.35,y(a),w(a)],[.35*(1-b),y(b),w(b)],[0,y(a),.2],[.35*(1-b),y(b),w(b)],[0,y(b),.2]];for(const v of quad){p.push(...v);c.push(C.r,C.g,C.b)}}boat.add(mesh(geom(p,c),matFlat))}
@@ -253,11 +302,15 @@ function build(n){
  add(merge(S),matFlat,true,true);
 
  const mangoes=mangoSpots.map(([x,y,z])=>{const m=mesh(mangoG);m.position.set(x,y,z);group.add(m);return{m,x,y,z,got:false}});
- const crabs=[];for(let i=0;i<crabsN;i++){let c=null;for(let t=0;t<30;t++){c=spot(.8,.6);if(c&&hypot(c.x-from.x,c.z-from.z)>13)break}if(!c)break;const m=new T.Group(),legs=crabLegs.map(g=>mesh(g));m.add(mesh(crabG),...legs);group.add(m);crabs.push({m,legs,x:c.x,z:c.z,hx:c.x,hz:c.z,a:rr(0,6),wait:0,down:0})}
+ const crabs=[],horde=[...Array(crabsN).fill('crab'),...Array(min(1+floor(n/2),4)).fill('slime'),...Array(min(floor(n/3),3)).fill('golem')];
+ for(const kind of horde){let c=null;for(let t=0;t<30;t++){c=spot(.8,.6);if(c&&hypot(c.x-from.x,c.z-from.z)>13)break}if(!c)break;
+  const K=KINDS[kind],m=new T.Group(),legs=K.limbs.map(g=>{const l=mesh(g);l.position.y=K.pivot;return l}),bar=new T.Group(),fill=new T.Mesh(barG,barFill);m.add(mesh(K.body),...legs);
+  fill.position.z=.01;bar.add(new T.Mesh(barG,barBack),fill);bar.children[0].scale.set(1.08,1.7,1);bar.visible=false;group.add(m,bar);
+  crabs.push({K,m,legs,bar,fill,hp:K.hp,x:c.x,z:c.z,hx:c.x,hz:c.z,a:rr(0,6),wait:0,stun:0,kx:0,kz:0,pop:0,run:0,dead:false,die:.4})}
  scene.add(group);setSky(sky);
  boat.position.set(dock.x,0,dock.z);boat.rotation.y=-pa;beam.position.set(end.x,14,end.z);beam.visible=false;
  W={n,sky,rad,group,own,land,solids,mangoes,crabs,end,from,pa,edge};
- Object.assign(P,{x:from.x,z:from.z,y:land(from.x,from.z),vx:0,vy:0,vz:0,ground:true,safe:0,face:atan2(-dx,-dz),kx:0,kz:0});yaw=P.face;pitch=.34;placeCam(1)}
+ Object.assign(P,{x:from.x,z:from.z,y:land(from.x,from.z),vx:0,vy:0,vz:0,ground:true,safe:0,face:atan2(-dx,-dz),kx:0,kz:0,shield:owns('shield')});for(const b of bits)scene.remove(b.m);bits.length=0;atkT=atkCd=0;arm();yaw=P.face;pitch=.34;placeCam(1)}
 
 /* ---------- sound: everything is synthesised ---------- */
 let AC=null,out,beat=0,step=0;
@@ -268,32 +321,44 @@ function music(dt){beat-=dt;if(beat>0)return;beat+=.27;const root=[0,-3,5,-5][(s
 const buzz=ms=>{try{navigator.vibrate?.(ms)}catch{}};
 
 /* ---------- game state ---------- */
-const P={}; let yaw=0,pitch=.34,state='menu',hearts=3,clock=0,limit=0,got=0,played=0,freeCam=0,stride=0,squash=0,coyote=0,wantJump=0,t0=0,time=0,orbit=0;
+const P={},bits=[]; let atkT=0,atkCd=0,atkDur=.3,struck=true,side=0,wantHit=0,hitHeld=false,shopFrom='start';
+let yaw=0,pitch=.34,state='menu',hearts=3,clock=0,limit=0,got=0,played=0,freeCam=0,stride=0,squash=0,coyote=0,wantJump=0,t0=0,time=0,orbit=0;
 const stick={x:0,y:0};let stickId=null,lookId=null,ox=0,oy=0,lx=0,ly=0;
 const hard=()=>save.mode==='hard', mmss=s=>floor(s/60)+':'+String(floor(s%60)).padStart(2,'0');
 const starSvg=(on,z)=>`<svg class="${on?'':'off'}" width="${z}" height="${z}" viewBox="0 0 24 24"><path d="m12 1.5 3.2 7 7.6.8-5.7 5.1 1.6 7.5L12 18l-6.7 3.9 1.6-7.5L1.200 9.300l7.600-.8z" fill="#ff9d1c"/></svg>`;
 function drawHud(){$('count').textContent=got+'/'+W.mangoes.length;$('hearts').hidden=$('time').hidden=!hard();
- $('hearts').innerHTML=[0,1,2].map(i=>`<svg class="${i<hearts?'':'off'}" width="24" height="24" viewBox="0 0 24 24"><path d="M12 21C-6 10 5-2 12 6c7-8 18 4 0 15z" fill="#e8413a"/></svg>`).join('')}
+ $('hearts').innerHTML=[0,1,2,3].slice(0,maxHearts()).map(i=>`<svg class="${i<hearts?'':'off'}" width="24" height="24" viewBox="0 0 24 24"><path d="M12 21C-6 10 5-2 12 6c7-8 18 4 0 15z" fill="#e8413a"/></svg>`).join('')}
+const maxHearts=()=>owns('heart')?4:3;
+function drawCoins(){document.querySelectorAll('.coins').forEach(e=>e.textContent=save.coins)}
+function earn(n){save.coins+=n;store();drawCoins()}
+function drawShop(){drawCoins();$('items').innerHTML=SHOP.map(o=>{const own=owns(o.id),use=save.weapon===o.id;
+  return`<div>${o.svg}<span><b>${o.name}</b><small>${o.about}</small></span><button data-id="${o.id}" class="${own?'':'buy'}" ${own?(o.gear||use?'disabled':''):save.coins<o.price?'disabled':''}>${own?(o.gear?'Owned':use?'In use':'Use'):`<i class="coin"></i>${o.price}`}</button></div>`}).join('')}
+function openShop(){shopFrom=['start','pauseM','end'].find(k=>!$(k).hidden)||'start';drawShop();show('shop')}
+function closeShop(){show(shopFrom);if(shopFrom==='start')drawMenu()}
+function shopTap(id){const o=SHOP.find(x=>x.id===id);if(!o)return;
+ if(!owns(id)){if(save.coins<o.price)return;save.coins-=o.price;save.own.push(id);[0,7,12].forEach((k,i)=>note(semi(k),.2,'triangle',.25,semi(k),i*.08));
+  if(id==='shield')P.shield=true;if(id==='heart'&&state==='pause'){hearts++;drawHud()}}
+ if(!o.gear)save.weapon=id;store();arm();const y=$('items').scrollTop;drawShop();$('items').scrollTop=y}
 let toastT;function toast(s,ms=2600){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),ms)}
-function show(id){for(const k of['start','pauseM','end'])$(k).hidden=k!==id;$('hud').hidden=!!id}
-function menu(){state='menu';if(W.n!==save.level||got||beam.visible)build(save.level);got=0;show('start');drawMenu()}
-function drawMenu(){const b=save.best[save.level],n=save.level;
+function show(id){for(const k of['start','pauseM','end','shop'])$(k).hidden=k!==id;$('hud').hidden=!!id}
+function menu(){state='menu';build(save.level);got=0;show('start');drawMenu()}
+function drawMenu(){drawCoins();const b=save.best[save.level],n=save.level;
  $('lvl').innerHTML=`Island ${n}<small>${b?'Best time '+mmss(b.time):SKIES[(n-1)%4].name}</small>`;
  $('prev').disabled=n<=1;$('next').disabled=n>=save.unlocked;
  $('mEasy').setAttribute('aria-pressed',!hard());$('mHard').setAttribute('aria-pressed',hard());
  [...$('looks').children].forEach((e,i)=>e.setAttribute('aria-pressed',i===save.look));
  document.querySelectorAll('.snd').forEach(e=>e.textContent=save.mute?'Sound off':'Sound on');
  $('full').hidden=!document.fullscreenEnabled}
-function play(){wake();build(save.level);got=0;hearts=3;played=0;limit=clock=50+W.mangoes.length*9;state='play';letGo();show(null);drawHud();drawClock();resize();
- toast(save.level===1?'Left thumb to run. Collect every mango!':`Island ${save.level}: find ${W.mangoes.length} mangoes`,3600)}
+function play(){wake();state='play';build(save.level);got=0;hearts=maxHearts();played=0;limit=clock=60+W.mangoes.length*9;state='play';letGo();arm();show(null);drawHud();drawCoins();drawClock();resize();
+ toast(save.level===1?'Collect every mango. Hit monsters for coins!':`Island ${save.level}: find ${W.mangoes.length} mangoes`,3600)}
 function pause(){if(state!=='play')return;state='pause';letGo();show('pauseM');AC?.suspend()}
-function finish(win){state='end';letGo();const el=$('endP');let stars=0;
+function finish(win){state='end';letGo();const el=$('endP');let stars=0;const bonus=hard()?40:20;
  if(win){if(hard()){const f=clock/limit;stars=f>.5?3:f>.25?2:1;const b=save.best[W.n];if(!b||played<b.time||stars>b.stars)save.best[W.n]={time:min(played,b?.time??1e9),stars:max(stars,b?.stars??0)}}
-  save.unlocked=max(save.unlocked,W.n+1);store();[0,4,7,12,16].forEach((k,i)=>note(semi(k),.35,'triangle',.25,semi(k),i*.12));P.vy=8;P.ground=false}
+  save.unlocked=max(save.unlocked,W.n+1);earn(bonus);[0,4,7,12,16].forEach((k,i)=>note(semi(k),.35,'triangle',.25,semi(k),i*.12));P.vy=8;P.ground=false}
  else[7,4,0].forEach((k,i)=>note(semi(k-5),.35,'triangle',.22,semi(k-7),i*.2));
- $('endT').textContent=win?'Island complete!':hearts<1?'The crabs won':'Out of time';
+ $('endT').textContent=win?'Island complete!':hearts<1?'The monsters won':'Out of time';
  $('stars').hidden=!(win&&hard());$('stars').innerHTML=[1,2,3].map(i=>starSvg(i<=stars,54)).join('');
- el.textContent=win?`All ${W.mangoes.length} mangoes in ${mmss(played)}.`+(hard()&&stars<3?' Go faster for more stars.':''):`You found ${got} of ${W.mangoes.length} mangoes. Try again, or switch to Relaxed in the menu.`;
+ el.textContent=win?`All ${W.mangoes.length} mangoes in ${mmss(played)}. You earned a ${bonus} coin bonus.`+(hard()&&stars<3?' Go faster for more stars.':''):`You found ${got} of ${W.mangoes.length} mangoes. Spend your coins on a better weapon and try again.`;
  $('onward').textContent=win?'Next island':'Try again';$('onward').dataset.win=win?1:'';
  document.querySelector('#end .retry').hidden=!win;setTimeout(()=>state==='end'&&show('end'),win?1100:500)}
 function drawClock(){const s=Math.ceil(clock),e=$('time');if(e._s!==s){e._s=s;e.textContent=mmss(s);e.classList.toggle('low',s<=15);if(s<=5&&s>0&&hard())note(880,.07,'square',.06)}}
@@ -302,16 +367,34 @@ function drawClock(){const s=Math.ceil(clock),e=$('time');if(e._s!==s){e._s=s;e.
 function floorAt(x,z,y){let g=W.land(x,z),b=null;g=max(g,-.72);for(const s of W.solids)if(s.top>g&&y>=s.top-.5&&hypot(s.x-x,s.z-z)<s.r+.12){g=s.top;b=s}return[g,b]}
 function bump(o,y,pad){for(const s of W.solids){if(y>=s.top-.5)continue;const dx=o.x-s.x,dz=o.z-s.z,d=hypot(dx,dz)||.01,m=s.r+pad;if(d<m){o.x=s.x+dx/d*m;o.z=s.z+dz/d*m}}}
 function hop(v){P.vy=v;P.ground=false;coyote=0;wantJump=0;squash=-.18}
+function nearest(d){let b=null;for(const c of W.crabs){if(c.dead||abs(W.land(c.x,c.z)-P.y)>2.6)continue;const k=hypot(c.x-P.x,c.z-P.z)-c.K.r;if(k<d){d=k;b=c}}return b}
+function bit(g,x,y,z,vx,vy,vz,life,o){const m=mesh(g,mat,false);m.position.set(x,y,z);scene.add(m);bits.push({m,vx,vy,vz,life,...o})}
+function attack(){const w=WEAPONS[save.weapon],t=nearest(w.range||w.reach+1.4);atkCd=w.cd;atkT=atkDur=min(.36,w.cd*.85);struck=false;wantHit=0;side^=1;
+ if(t){const dx=t.x-P.x,dz=t.z-P.z,d=hypot(dx,dz)||1;P.face=atan2(dx,dz);if(!w.range&&d-t.K.r>w.reach-.25){P.kx+=dx/d*4.5;P.kz+=dz/d*4.5}} /* turn and step in, so aiming is easy */
+ note(w.wide?150:420,.1,'sine',.12,w.wide?80:180)}
+function strike(){const w=WEAPONS[save.weapon],fx=sin(P.face),fz=cos(P.face);
+ if(w.range){const t=nearest(w.range),x=P.x+fx*.7,y=P.y+1,z=P.z+fz*.7;let vy=1;if(t){const d=hypot(t.x-x,t.z-z);vy=(W.land(t.x,t.z)+t.K.h*.5-y)*17/max(d,1)}bit(nutG,x,y,z,fx*17,vy,fz*17,.9,{nut:w.dmg});return}
+ for(const c of W.crabs){if(c.dead)continue;const dx=c.x-P.x,dz=c.z-P.z,d=hypot(dx,dz)||.01;if(d<w.reach+c.K.r&&abs(W.land(c.x,c.z)-P.y)<2.3&&(w.wide||d<.6||(dx*fx+dz*fz)/d>.25))wound(c,w.dmg,dx/d,dz/d)}
+ if(w.wide){note(90,.25,'sine',.35,45);for(let i=0;i<8;i++)bit(puffG,P.x+fx,P.y+.2,P.z+fz,cos(i*.785)*5,1.5,sin(i*.785)*5,.35,{})}}
+function wound(c,d,nx,nz){c.hp-=d;c.stun=.5;c.pop=.16;c.kx=nx*c.K.push;c.kz=nz*c.K.push;note(230,.13,'square',.13,90);buzz(20);const y=W.land(c.x,c.z)+c.K.h*.6;
+ for(let i=0;i<3;i++)bit(puffG,c.x,y,c.z,cos(i*2.1)*2.5,2.5,sin(i*2.1)*2.5,.3,{});
+ if(c.hp<=0){c.dead=true;earn(c.K.coins);[12,16,19].forEach((k,i)=>note(semi(k),.12,'triangle',.2,semi(k),i*.06));for(let i=0;i<min(c.K.coins,9);i++)bit(coinG,c.x,y,c.z,cos(i*2.4)*2,6+i%3,sin(i*2.4)*2,.75,{fall:1})}}
+function hurtHero(c,dx,dz,dist){P.safe=2;P.kx=dx/(dist||1)*11;P.kz=dz/(dist||1)*11;P.vy=5;P.ground=false;buzz(60);
+ if(P.shield){P.shield=false;arm();note(700,.25,'triangle',.25,350);toast('Your shield blocked it!',1800);return}
+ note(200,.3,'sawtooth',.16,70);$('hurt').classList.add('on');setTimeout(()=>$('hurt').classList.remove('on'),70);
+ if(hard()){hearts--;drawHud();if(hearts<1)finish(false)}else toast('Ouch! Press Attack to fight back',1800)}
 function update(dt){
  const live=state==='play',m=live?min(1,hypot(stick.x,stick.y)):0;
- P.safe=max(0,P.safe-dt);coyote-=dt;wantJump-=dt;freeCam-=dt;
+ P.safe=max(0,P.safe-dt);coyote-=dt;wantJump-=dt;freeCam-=dt;wantHit-=dt;atkCd-=dt;
+ if(live&&(hitHeld||wantHit>0)&&atkCd<=0)attack();
+ if(atkT>0){atkT-=dt;if(live&&!struck&&atkT<atkDur*.55){struck=true;strike()}}
  const fx=sin(yaw),fz=cos(yaw),wade=P.y<-.35,sp=wade?3.8:6.7;
  const tx=(fx*stick.y-fz*stick.x)*sp*(live?1:0),tz=(fz*stick.y+fx*stick.x)*sp*(live?1:0),k=1-exp(-dt*(P.ground?13:6));
  P.vx+=(tx-P.vx)*k;P.vz+=(tz-P.vz)*k;P.kx*=exp(-dt*5);P.kz*=exp(-dt*5);
  P.x+=(P.vx+P.kx)*dt;P.z+=(P.vz+P.kz)*dt;
  bump(P,P.y,.34);
  const d=hypot(P.x,P.z),lim=W.edge(atan2(P.z,P.x))+9;if(d>lim){P.x*=lim/d;P.z*=lim/d}
- if(m>.08){let a=atan2(tx,tz)-P.face;a=atan2(sin(a),cos(a));P.face+=a*(1-exp(-dt*14))}
+ if(m>.08&&atkT<=0){let a=atan2(tx,tz)-P.face;a=atan2(sin(a),cos(a));P.face+=a*(1-exp(-dt*14))}
  if(live&&freeCam<0&&m>.1)yaw-=stick.x*1.55*dt*(stick.y<-.75?.35:1);
  /* up and down */
  if(live&&wantJump>0&&(P.ground||coyote>0)){hop(9.2);note(330,.16,'sine',.25,700)}
@@ -323,23 +406,27 @@ function update(dt){
   else{if(!P.ground){squash=clamp(-fell*.022,0,.3);if(fell<-6)note(120,.08,'sine',.2,70)}P.ground=true;coyote=.12}
  }else P.ground=false;
  /* mangoes */
- if(live){for(const o of W.mangoes)if(!o.got&&(o.x-P.x)**2+(o.y-P.y-.8)**2+(o.z-P.z)**2<1.75){o.got=true;o.pop=.3;got++;drawHud();buzz(12);note(semi(PENTA[got%8]),.12,'triangle',.28);note(semi(PENTA[got%8]+12),.25,'triangle',.22,semi(PENTA[got%8]+12),.08);
+ if(live){for(const o of W.mangoes)if(!o.got&&(o.x-P.x)**2+(o.y-P.y-.8)**2+(o.z-P.z)**2<1.75){o.got=true;o.pop=.3;got++;earn(1);drawHud();buzz(12);note(semi(PENTA[got%8]),.12,'triangle',.28);note(semi(PENTA[got%8]+12),.25,'triangle',.22,semi(PENTA[got%8]+12),.08);
    if(got===W.mangoes.length){beam.visible=true;toast('Got them all! Run to the boat',4000);[0,7,12].forEach((k,i)=>note(semi(k),.25,'triangle',.22,semi(k),.25+i*.1))}}
   if(beam.visible&&hypot(P.x-W.end.x,P.z-W.end.z)<2.1&&P.y>.3)return finish(true);
   played+=dt;if(hard()){clock-=dt;drawClock();if(clock<=0)return finish(false)}}
- /* crabs */
+ /* thrown coconuts, coins and puffs */
+ for(let i=bits.length-1;i>=0;i--){const b=bits[i],p=b.m.position;b.life-=dt;if(b.fall)b.vy-=16*dt;p.x+=b.vx*dt;p.y+=b.vy*dt;p.z+=b.vz*dt;
+  if(b.nut){for(const c of W.crabs)if(!c.dead&&hypot(c.x-p.x,c.z-p.z)<c.K.r+.45&&abs(W.land(c.x,c.z)+c.K.h*.5-p.y)<c.K.h*.5+.5){wound(c,b.nut,b.vx/17,b.vz/17);b.life=0;break}if(p.y<W.land(p.x,p.z))b.life=0}
+  if(b.life<=0){scene.remove(b.m);bits.splice(i,1)}}
+ /* monsters */
  for(const c of W.crabs){
-  const dx=P.x-c.x,dz=P.z-c.z,dist=hypot(dx,dz),y=W.land(c.x,c.z);
-  if(c.down>0){c.down-=dt;if(c.down<=0)c.wait=1}
-  else{const chase=live&&!P.safe&&dist<7.5&&abs(P.y-y)<2.6&&hypot(c.x-c.hx,c.z-c.hz)<13&&!wade&&W.land(P.x,P.z)>.35;
-   c.wait-=dt;if(chase)c.a=atan2(dx,dz);else if(c.wait<0){c.wait=1.2+Math.random()*2;c.a=hypot(c.x-c.hx,c.z-c.hz)>6?atan2(c.hx-c.x,c.hz-c.z):Math.random()*6.283}
-   const v=chase?(hard()?min(3.4+W.n*.18,5.2):2.3):1.3,nx=c.x+sin(c.a)*v*dt,nz=c.z+cos(c.a)*v*dt;
-   if(W.land(nx,nz)>.3){c.x=nx;c.z=nz;bump(c,y,.5)}else{c.a+=PI;c.wait=1}
-   c.run=v;
-   if(live&&dist<1.05&&abs(P.y-y)<1.15){
-    if(P.vy<-1&&P.y>y+.25){c.down=7;hop(10.5);jumpHeld=true;note(240,.2,'square',.13,90);buzz(20)}
-    else if(!P.safe){P.safe=2;P.kx=dx/(dist||1)*11;P.kz=dz/(dist||1)*11;P.vy=5;P.ground=false;note(200,.3,'sawtooth',.16,70);buzz(60);$('hurt').classList.add('on');setTimeout(()=>$('hurt').classList.remove('on'),70);
-     if(hard()){hearts--;drawHud();if(hearts<1)return finish(false)}else toast('Ouch! Jump on crabs to flip them',1800)}}}}
+  if(c.dead){c.die-=dt;continue}
+  const K=c.K,dx=P.x-c.x,dz=P.z-c.z,dist=hypot(dx,dz),y=W.land(c.x,c.z);
+  c.stun-=dt;c.pop-=dt;c.kx*=exp(-dt*6);c.kz*=exp(-dt*6);
+  const chase=live&&!P.safe&&dist<7.5&&abs(P.y-y)<2.6&&hypot(c.x-c.hx,c.z-c.hz)<13&&P.y>-.35&&W.land(P.x,P.z)>.35;
+  c.wait-=dt;if(chase)c.a=atan2(dx,dz);else if(c.wait<0){c.wait=1.2+Math.random()*2;c.a=hypot(c.x-c.hx,c.z-c.hz)>6?atan2(c.hx-c.x,c.hz-c.z):Math.random()*6.283}
+  const v=c.stun>0?0:(chase?(hard()?min(3.4+W.n*.18,5.2):2.3):1.3)*K.slow,nx=c.x+(sin(c.a)*v+c.kx)*dt,nz=c.z+(cos(c.a)*v+c.kz)*dt;
+  if(W.land(nx,nz)>.3){c.x=nx;c.z=nz;bump(c,y,K.r)}else{c.a+=PI;c.wait=1;c.kx=c.kz=0}
+  c.run=v;
+  if(live&&dist<K.r+.55&&P.y-y<K.h&&P.y-y>-1.15){
+   if(P.vy<-1&&P.y>y+max(.25,K.h-1.1)){hop(10.5);jumpHeld=true;wound(c,2,0,0)}
+   else if(!P.safe&&c.stun<=0){hurtHero(c,dx,dz,dist);if(state!=='play')return}}}
 }
 
 /* ---------- drawing ---------- */
@@ -351,12 +438,21 @@ function animate(dt){time+=dt;wave.value=time;
  const cheer=(state==='end'&&$('endT').textContent[0]==='I')||state==='menu';
  rig.armL.rotation.set(air?-2.4:-sw*1.1,0,air?.5:.14);rig.armR.rotation.set(air?-2.4:sw*1.1,0,air?-.5:-.14);
  if(cheer&&!air)rig.armL.rotation.set(0,0,2.6+sin(time*7)*.3*(calm?0:1));
+ if(atkT>0){const t=1-atkT/atkDur;
+  if(save.weapon==='hand')(side?rig.armR:rig.armL).rotation.set(-1.65*sin(PI*min(1,t*1.1)),0,0);
+  else if(save.weapon==='sling')rig.armR.rotation.set(-1.5,0,0);else rig.armR.rotation.set(-2.8+1.7*smooth(.2,.75,t),0,-1+.9*smooth(.2,.75,t))}
+ /* at rest the weapon tilts up and out, so it shows past the explorer's back */
+ if(atkT>0)held.rotation.set(0,0,0);else if(save.weapon==='sling')held.rotation.set(-.5,-.7,0);else held.rotation.set(-.95,-.55,0);
  rig.body.rotation.x=run*.13;
  const[g]=floorAt(P.x,P.z,P.y);blobShadow.position.set(P.x,g+.05,P.z);blobShadow.scale.setScalar(clamp(1.1-(P.y-g)*.12,.45,1.1));blobShadow.visible=g>-.5;
  let tgt=null,best=1e9;for(const o of W.mangoes){if(!o.got){o.m.rotation.y=time*1.8+o.x;o.m.position.y=o.y+sin(time*2.4+o.z)*.12;const d=(o.x-P.x)**2+(o.z-P.z)**2;if(d<best){best=d;tgt=o}}else if(o.pop>0){o.pop-=dt;o.m.position.y+=dt*5;o.m.scale.setScalar(max(.01,o.pop/.3))}else o.m.visible=false}
  if(beam.visible){tgt=W.end;best=9e9;beam.material.opacity=(.3+sin(time*4)*.08)*smooth(4,16,hypot(cam.position.x-W.end.x,cam.position.z-W.end.z))}
  pointer.visible=state==='play'&&!!tgt&&best>9;if(pointer.visible){const a=atan2(tgt.x-P.x,tgt.z-P.z);pointer.position.set(P.x+sin(a)*1.35,P.y+.35,P.z+cos(a)*1.35);pointer.rotation.y=a}
- for(const c of W.crabs){const y=W.land(c.x,c.z),f=c.down>0;c.m.position.set(c.x,y+(f?.75:abs(sin(time*9+c.hx))*.05),c.z);c.m.rotation.set(0,c.a,f?PI:0);c.legs[0].rotation.x=sin(time*(f?16:c.run*7)+c.hx)*.35;c.legs[1].rotation.x=-c.legs[0].rotation.x}
+ for(const c of W.crabs){const y=W.land(c.x,c.z),K=c.K,sl=K===KINDS.slime,g=K===KINDS.golem,w=sin(time*(g?5:sl?6:9)+c.hx),k=c.dead?max(.01,c.die/.4):1+max(0,c.pop)*1.6;
+  c.m.visible=!c.dead||c.die>0;c.bar.visible=!c.dead&&c.hp<K.hp;if(!c.m.visible)continue;
+  c.m.position.set(c.x,y+abs(w)*(sl?.4:g?.04:.05)*(c.stun>0?0:1),c.z);c.m.rotation.set(0,c.a+(c.dead?(1-k)*9:0),g?w*.06:0);const q=sl?abs(w)*.16:0;c.m.scale.set(k*(1-q),k*(1+q),k*(1-q));
+  if(c.legs.length){const l=sin(time*c.run*(g?3:7)+c.hx)*(g?.7:.35);c.legs[0].rotation.x=l;c.legs[1].rotation.x=-l}
+  if(c.bar.visible){const h=max(0,c.hp/K.hp);c.bar.position.set(c.x,y+K.h+.55,c.z);c.bar.quaternion.copy(cam.quaternion);c.fill.scale.x=h;c.fill.position.x=(h-1)/2}}
  boat.position.y=sin(time*1.3)*.1-.15;boat.rotation.z=sin(time)*.035;clouds.rotation.y=time*.004;
  placeCam(1-exp(-dt*9));
  sun.target.position.set(P.x,P.y,P.z);sun.position.copy(sun.target.position).add(V1.set(...W.sky.at));skyM.position.set(cam.position.x,0,cam.position.z)}
@@ -376,7 +472,7 @@ function placeCam(k){
 let jumpHeld=false;const pad=$('touch'),RAD=56;
 const setStick=(x,y)=>$('stick').style.transform=`translate(${x}px,${y}px)`;
 function restStick(){setStick(104,innerHeight-116);$('knob').style.transform='';$('stick').style.opacity=.75;stick.x=stick.y=0}
-function letGo(){stickId=lookId=null;jumpHeld=false;$('jump').classList.remove('on');restStick()}
+function letGo(){stickId=lookId=null;jumpHeld=hitHeld=false;wantHit=0;$('hit').classList.remove('on');$('jump').classList.remove('on');restStick()}
 pad.addEventListener('pointerdown',e=>{if(state!=='play')return;e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch{}
  if(e.clientX<innerWidth*.52&&stickId===null){stickId=e.pointerId;ox=clamp(e.clientX,70,innerWidth);oy=clamp(e.clientY,70,innerHeight-70);setStick(ox,oy);$('stick').style.opacity=1;moveStick(e)}
  else if(lookId===null){lookId=e.pointerId;lx=e.clientX;ly=e.clientY}});
@@ -386,6 +482,8 @@ const up=e=>{if(e.pointerId===stickId){stickId=null;restStick()}if(e.pointerId==
 for(const k of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(k,up);
 const J=$('jump');J.addEventListener('pointerdown',e=>{e.preventDefault();wantJump=.14;jumpHeld=true;J.classList.add('on')});
 for(const k of['pointerup','pointercancel','pointerleave'])J.addEventListener(k,()=>{jumpHeld=false;J.classList.remove('on')});
+const A=$('hit');A.addEventListener('pointerdown',e=>{e.preventDefault();wantHit=.25;hitHeld=true;A.classList.add('on')});
+for(const k of['pointerup','pointercancel','pointerleave'])A.addEventListener(k,()=>{hitHeld=false;A.classList.remove('on')});
 addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();AC?.suspend()}else if(state!=='pause')AC?.resume()});
 addEventListener('resize',resize);
@@ -395,7 +493,7 @@ $('looks').innerHTML=LOOKS.map((l,i)=>`<button aria-label="Explorer ${i+1}"><svg
 [...$('looks').children].forEach((e,i)=>e.onclick=()=>{save.look=i;dress(LOOKS[i]);store();drawMenu()});
 $('mEasy').onclick=()=>{save.mode='easy';store();drawMenu()};$('mHard').onclick=()=>{save.mode='hard';store();drawMenu()};
 const go=d=>()=>{save.level=clamp(save.level+d,1,save.unlocked);store();build(save.level);drawMenu()};$('prev').onclick=go(-1);$('next').onclick=go(1);
-$('play').onclick=play;$('pause').onclick=pause;$('resume').onclick=()=>{state='play';show(null);wake()};
+$('play').onclick=play;document.querySelectorAll('.shopB').forEach(e=>e.onclick=()=>{wake();openShop()});$('shopX').onclick=closeShop;$('items').onclick=e=>shopTap(e.target.closest('button')?.dataset.id);$('pause').onclick=pause;$('resume').onclick=()=>{state='play';show(null);wake()};
 document.querySelectorAll('.retry').forEach(e=>e.onclick=play);document.querySelectorAll('.home').forEach(e=>e.onclick=()=>{wake();menu()});
 $('onward').onclick=()=>{if($('onward').dataset.win){save.level=W.n+1;store()}play()};
 document.querySelectorAll('.snd').forEach(e=>e.onclick=()=>{save.mute=!save.mute;store();wake();drawMenu()});
@@ -410,7 +508,7 @@ save.level=clamp(save.level|0,1,save.unlocked);dress(LOOKS[save.look]||LOOKS[0])
 build(save.level);quality();placeCam(1);drawMenu();requestAnimationFrame(frame);
 self.mangoGame={P,stick,get W(){return W},get state(){return state},get hearts(){return hearts},get got(){return got},get q(){return q},info:()=>R3.info.render,
  /* used by the automated play test */
- load(n){save.level=n;play()},step:update,face:()=>yaw,jump(){wantJump=.14;jumpHeld=true}};
+ save,earn,hit(){wantHit=.25},give(id){if(!owns(id))save.own.push(id);if(WEAPONS[id])save.weapon=id;arm()},load(n){save.level=n;play()},step:update,face:()=>yaw,jump(){wantJump=.14;jumpHeld=true}};
 }
 }
 </script></body></html>
