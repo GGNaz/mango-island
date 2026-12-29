@@ -25,12 +25,13 @@ button:disabled{opacity:.45}
 svg{display:block}
 /* in-game */
 #hud{position:fixed;inset:0;pointer-events:none}
-#stats{position:absolute;top:var(--t);left:var(--l);display:flex;gap:8px;flex-wrap:wrap;right:84px}
+#stats{position:absolute;top:var(--t);left:var(--l);display:flex;gap:8px;flex-wrap:wrap;right:146px}
 #stats>div{display:flex;align-items:center;gap:7px;height:48px;padding:0 14px 0 10px;border-radius:24px;background:var(--paper);font-size:21px}
 #hearts{gap:3px!important}
 #hearts svg.off{opacity:.18}
 #time.low{background:var(--red)!important;color:#fff}
-#pause{position:absolute;top:var(--t);right:var(--r);width:52px;padding:0;display:grid;place-items:center;pointer-events:auto}
+#fs{right:calc(var(--r) + 62px)!important}
+#pause,#fs{position:absolute;top:var(--t);right:var(--r);width:52px;padding:0;display:grid;place-items:center;pointer-events:auto}
 #toast{position:absolute;top:calc(var(--t) + 68px);left:16px;right:16px;margin:auto;width:fit-content;max-width:420px;text-align:center;background:var(--ink);color:#fff;padding:9px 18px;border-radius:18px;font-size:17px;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
 #stick{position:absolute;left:0;top:0;width:132px;height:132px;margin:-66px;border-radius:50%;background:#fff5;border:4px solid #fffc}
@@ -80,8 +81,8 @@ h2{margin:0;text-align:center;font-size:32px;line-height:1.05}
 #fail{position:fixed;inset:0;display:grid;place-content:center;padding:32px;text-align:center;background:var(--sea);color:#fff;font-size:18px}
 .wide #start{flex-direction:row;justify-content:space-around;align-items:center;padding-top:var(--t)}
 .wide #start h1{font-size:clamp(34px,calc(var(--vw,1vw)*6.4),60px);align-self:flex-end}
-.wide #start .card{max-width:370px;gap:9px;padding:12px;margin:auto 0;flex:none;width:52%}
-.wide .go{min-height:54px}
+.wide #start .card{max-width:370px;gap:8px;padding:10px 12px 12px;margin:auto 0;flex:none;width:52%}
+.wide .go,.wide .card .shopB{min-height:54px}.wide .modes button{padding:6px}.wide #start{padding-bottom:12px}
 .wide #shop .card{max-width:700px;padding:12px 16px}.wide #shop .go{min-height:46px;font-size:21px}.wide #items{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 18px}
 @media(prefers-reduced-motion:reduce){#hurt,#toast{transition:none}}
 </style></head><body>
@@ -90,6 +91,7 @@ h2{margin:0;text-align:center;font-size:32px;line-height:1.05}
  <div id="hurt"></div>
  <div id="stats"><div><svg width="28" height="28" viewBox="0 0 28 28"><path d="M8 7c7-5 17 0 16 9s-12 11-18 6S2 11 8 7z" fill="#ff9d1c"/><path d="M8 7c-5 4-6 11-2 15 5 3 11 1 14-2C10 22 5 16 8 7z" fill="#e8413a"/><path d="M9 7c0-5 6-7 11-5-1 4-6 6-11 5z" fill="#2f9e44"/></svg><span id="count" class="num">0/8</span></div>
  <div id="hearts"></div><div id="time" class="num">1:00</div><div><i class="coin"></i><span class="num coins">0</span></div></div>
+ <button id="fs" class="fsB" aria-label="Full screen"></button>
  <button id="pause" aria-label="Pause"><svg width="22" height="22"><path d="M3 2h6v18H3zM13 2h6v18h-6z" fill="#073b46"/></svg></button>
  <div id="toast" role="status"></div>
  <div id="stick"><div id="knob"></div></div>
@@ -100,10 +102,10 @@ h2{margin:0;text-align:center;font-size:32px;line-height:1.05}
  <h1>Mango<br>Island</h1>
  <div class="card">
   <div class="row looks" id="looks" role="group" aria-label="Choose your explorer"></div>
-  <div class="row modes"><button id="mEasy">Relaxed<small>No timer, no losing</small></button><button id="mHard">Challenge<small>3 hearts, beat the clock</small></button></div>
+  <div class="row modes"><button id="mEasy">Relaxed<small>No timer, no losing</small></button><button id="mHard">Challenge<small>3 hearts and a timer</small></button></div>
   <div class="row"><button class="sq" id="prev" aria-label="Previous island"><svg width="20" height="20"><path d="M14 2 5 10l9 8" fill="none" stroke="#073b46" stroke-width="4"/></svg></button><div id="lvl" class="num"></div><button class="sq" id="next" aria-label="Next island"><svg width="20" height="20"><path d="m6 2 9 8-9 8" fill="none" stroke="#073b46" stroke-width="4"/></svg></button></div>
   <div class="row"><button class="go" id="play">Play</button><button class="shopB"><span>Shop<small><i class="coin"></i><span class="coins">0</span></small></span></button></div>
-  <div class="row"><button class="snd"></button><button id="full">Full screen</button></div>
+  <div class="row"><button class="snd"></button><button id="full" class="fsB sq" aria-label="Full screen"></button></div>
  </div>
 </div>
 <div id="pauseM" class="menu" hidden><div class="card"><h2>Paused</h2><p>Left thumb moves. Drag on the right to look around. Attack monsters or jump on them to win coins.</p>
@@ -501,12 +503,17 @@ $('looks').innerHTML=LOOKS.map((l,i)=>`<button aria-label="Explorer ${i+1}"><svg
 [...$('looks').children].forEach((e,i)=>e.onclick=()=>{save.look=i;dress(LOOKS[i]);store();drawMenu()});
 $('mEasy').onclick=()=>{save.mode='easy';store();drawMenu()};$('mHard').onclick=()=>{save.mode='hard';store();drawMenu()};
 const go=d=>()=>{save.level=clamp(save.level+d,1,save.unlocked);store();build(save.level);drawMenu()};$('prev').onclick=go(-1);$('next').onclick=go(1);
-let triedFull=false;$('play').onclick=()=>{if(touchy&&!triedFull&&document.fullscreenEnabled&&!document.fullscreenElement){triedFull=true;goFull()}play()};document.querySelectorAll('.shopB').forEach(e=>e.onclick=()=>{wake();openShop()});$('shopX').onclick=closeShop;$('items').onclick=e=>shopTap(e.target.closest('button')?.dataset.id);$('pause').onclick=pause;$('resume').onclick=()=>{state='play';show(null);wake()};
+$('play').onclick=()=>{if(touchy&&!triedFull&&document.fullscreenEnabled&&!document.fullscreenElement){triedFull=true;goFull()}play()};document.querySelectorAll('.shopB').forEach(e=>e.onclick=()=>{wake();openShop()});$('shopX').onclick=closeShop;$('items').onclick=e=>shopTap(e.target.closest('button')?.dataset.id);$('pause').onclick=pause;$('resume').onclick=()=>{state='play';show(null);wake()};
 document.querySelectorAll('.retry').forEach(e=>e.onclick=play);document.querySelectorAll('.home').forEach(e=>e.onclick=()=>{wake();menu()});
 $('onward').onclick=()=>{if($('onward').dataset.win){save.level=W.n+1;store()}play()};
 document.querySelectorAll('.snd').forEach(e=>e.onclick=()=>{save.mute=!save.mute;store();wake();drawMenu()});
+let triedFull=false;
 async function goFull(){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch{return false}try{await screen.orientation.lock('landscape')}catch{}return true} /* no lock: the quarter turn covers it */
-$('full').onclick=async()=>{if(document.fullscreenElement)document.exitFullscreen();else if(!await goFull())$('full').hidden=true};
+/* one icon, two states: arrows out = fill the screen, arrows in = go back */
+function drawFull(){const on=!!document.fullscreenElement;document.querySelectorAll('.fsB').forEach(e=>{e.setAttribute('aria-label',on?'Exit full screen':'Full screen');
+ e.innerHTML=`<svg width="26" height="26" viewBox="0 0 26 26"><path d="${on?'M10 3v7H3M16 3v7h7M10 23v-7H3M16 23v-7h7':'M3 10V3h7M23 10V3h-7M3 16v7h7M23 16v7h-7'}" fill="none" stroke="#073b46" stroke-width="4" stroke-linejoin="round"/></svg>`})}
+document.querySelectorAll('.fsB').forEach(e=>e.onclick=async()=>{triedFull=true;if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}else if(!await goFull()){toast('This browser cannot go full screen');$('full').hidden=true}});
+document.addEventListener('fullscreenchange',()=>{drawFull();resize()});drawFull();
 
 /* ---------- loop ---------- */
 function frame(now){requestAnimationFrame(frame);const real=(now-t0)/1000||0;t0=now;const dt=min(real,.05);
